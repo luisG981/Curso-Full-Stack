@@ -1,0 +1,1 @@
+db = db.getSiblingDB(process.env.MONGO_INITDB_DATABASE || 'appdb'); db.createCollection('audits'); db.audits.insertOne({ event: 'seed', at: new Date() });

@@ -1,0 +1,3 @@
+import { ApolloServer } from '@apollo/server'; import { expressMiddleware } from '@apollo/server/express4'; import pkg from 'pg'; import { typeDefs } from './typeDefs.js'; import { resolvers } from './resolvers.js'; import cors from 'cors'; import bodyParser from 'body-parser';
+const { Pool } = pkg; const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export async function startGraphQL(app) { const server = new ApolloServer({ typeDefs, resolvers: resolvers(pool) }); await server.start(); app.use('/graphql', cors(), bodyParser.json(), expressMiddleware(server)); }

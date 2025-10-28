@@ -1,0 +1,4 @@
+import express from 'express'; import cors from 'cors'; import bodyParser from 'body-parser'; import productsRouter from './routes/products.js'; import authRouter from './routes/auth.js'; import { startGraphQL } from './graphql/server.js';
+const app = express(); app.use(cors()); app.use(express.json()); app.use(bodyParser.json());
+app.get('/health', (_, res) => res.json({ ok: true })); app.use('/auth', authRouter); app.use('/products', productsRouter);
+const port = process.env.PORT || 3000; startGraphQL(app).then(() => { app.listen(port, () => console.log(`[API] running on port ${port}`)); }); export default app;

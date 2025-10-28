@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS products (id SERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL, price NUMERIC(10,2) NOT NULL, created_at TIMESTAMP DEFAULT NOW());
+INSERT INTO products (name, price) VALUES
+('Keyboard Gamer', 899.00),
+('Mouse RGB', 499.00),
+('Monitor 24"', 3299.00)
+ON CONFLICT DO NOTHING;
