@@ -1,54 +1,87 @@
+version: "3.9"
+
 services:
   postgres:
     image: postgres:15
+    container_name: curso-full-stack-postgres
+    restart: unless-stopped
     environment:
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-    ports: ["5432:5432"]
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./databases/postgres/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+
   pgadmin:
     image: dpage/pgadmin4:8
+    container_name: curso-full-stack-pgadmin
+    restart: unless-stopped
     environment:
-      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL}
-      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD}
-    ports: ["5050:80"]
-    depends_on: [postgres]
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
   mongo:
     image: mongo:6
+    container_name: curso-full-stack-mongo
+    restart: unless-stopped
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
-      - MONGO_INITDB_DATABASE=${MONGO_INITDB_DATABASE}
-    ports: ["27017:27017"]
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+    ports:
+      - "27017:27017"
     volumes:
       - mongodata:/data/db
       - ./databases/mongo/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+
   mongo-express:
     image: mongo-express:1.0.2-20
+    container_name: curso-full-stack-mongo-express
+    restart: unless-stopped
     environment:
-      - ME_CONFIG_MONGODB_SERVER=mongo
-      - ME_CONFIG_MONGODB_ADMINUSERNAME=${MONGO_INITDB_ROOT_USERNAME}
-      - ME_CONFIG_MONGODB_ADMINPASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
-      - ME_CONFIG_BASICAUTH_USERNAME=admin
-      - ME_CONFIG_BASICAUTH_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
-    ports: ["8081:8081"]
-    depends_on: [mongo]
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongo
+
   backend:
     build: ./backend
+    container_name: curso-full-stack-backend
+    restart: unless-stopped
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - MONGO_URL=${MONGO_URL}
-      - PORT=${API_PORT}
-      - JWT_SECRET=${JWT_SECRET}
-    ports: ["${API_PORT}:3000"]
-    depends_on: [postgres, mongo]
+      DATABASE_URL: ${DATABASE_URL}
+      MONGO_URL: ${MONGO_URL}
+      PORT: ${API_PORT}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "${API_PORT}:3000"
+    depends_on:
+      - postgres
+      - mongo
+
   frontend:
     build: ./frontend
+    container_name: curso-full-stack-frontend
+    restart: unless-stopped
     environment:
-      - VITE_API_URL=${VITE_API_URL}
-    ports: ["5173:5173"]
-    depends_on: [backend]
-volumes: { pgdata: {}, mongodata: {} }
+      VITE_API_URL: ${VITE_API_URL}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  mongodata:
